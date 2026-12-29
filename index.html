@@ -68,6 +68,15 @@
         </div>
       </a>
 
+      <!-- My Workouts: only shown once Zayb has shown this client a workout plan (coach page sets dashboardAccess.workouts) -->
+      <a id="btn-myworkouts" href="https://accountability-livid.vercel.app/workouts.html" target="_blank" rel="noopener noreferrer" style="display:none" class="items-center p-5 rounded-2xl text-white shadow-lg shadow-pink-500/30 bg-gradient-to-br from-pink-600 to-rose-800 hover:from-pink-700 hover:to-rose-900 border border-pink-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
+        <i data-lucide="dumbbell" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
+        <div class="flex flex-col text-left">
+          <span class="font-bold text-lg tracking-wide">My Workouts</span>
+          <span class="text-sm font-medium text-pink-100 mt-0.5 leading-snug">Your workout plan from Zayb, ready to start.</span>
+        </div>
+      </a>
+
       <!-- Button 2 -->
       <a id="btn-mealplanner" href="https://zatrainingnutrition.vercel.app" target="_blank" rel="noopener noreferrer" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-emerald-500/30 bg-gradient-to-br from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 border border-emerald-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
         <i data-lucide="dumbbell" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
@@ -199,6 +208,13 @@
         document.getElementById('btn-resources').href = `resources.html?client=${encodeURIComponent(code)}`;
 
         document.getElementById('btn-workouts').href = `workouts.html?client=${encodeURIComponent(code)}`;
+
+        // My Workouts: on only when the coach page has switched it on for this code
+        if (fields.workouts && fields.workouts.booleanValue === true && accessToken) {
+          const wBtn = document.getElementById('btn-myworkouts');
+          wBtn.href = `https://accountability-livid.vercel.app/workouts.html?access=${encodeURIComponent(accessToken)}`;
+          wBtn.style.display = 'flex';
+        }
 
         const docValues = (fields.documents && fields.documents.arrayValue && fields.documents.arrayValue.values) || [];
         if (docValues.length > 0) {
