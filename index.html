@@ -9,6 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
+    .hidden { display: none; } /* still hides things if the style file can't load */
     .more-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; color: #1e293b; }
     .more-row:active { background: #f1f5f9; }
     .more-row svg { width: 24px; height: 24px; flex: none; color: #be185d; }
@@ -48,6 +49,16 @@
     </div>
     <h1 class="text-xl font-extrabold text-slate-800">This link is no longer active</h1>
     <p class="text-slate-500 text-sm leading-relaxed mt-2">Please message Zayb on WhatsApp if you think this is a mistake.</p>
+  </div>
+
+  <!-- Bad signal: the link is fine, the page just couldn't be reached -->
+  <div id="offline-screen" class="w-full max-w-md bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-8 text-center border border-white hidden">
+    <div class="w-16 h-16 mx-auto flex items-center justify-center mb-4 bg-blue-50 rounded-full">
+      <i data-lucide="wifi-off" class="w-7 h-7 text-blue-500"></i>
+    </div>
+    <h1 class="text-xl font-extrabold text-slate-800">Can't connect</h1>
+    <p class="text-slate-500 text-sm leading-relaxed mt-2">Check your internet, then try again.</p>
+    <button id="retry-btn" type="button" class="mt-5 w-full min-h-[48px] rounded-2xl bg-slate-900 text-white font-bold">Try again</button>
   </div>
 
   <!-- Mobile-sized container -->
@@ -165,7 +176,7 @@
   </div>
 
   <script>
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
 
     // Live clock, date and sky, all from the client's own phone time
     let clientName = '';
@@ -191,10 +202,27 @@
     const FIRESTORE_PROJECT = 'accountability-app-68ab7';
 
     function show(id) {
-      ['loading-screen', 'blocked-screen', 'main-content'].forEach(el => {
+      ['loading-screen', 'blocked-screen', 'offline-screen', 'main-content'].forEach(el => {
         document.getElementById(el).classList.toggle('hidden', el !== id);
       });
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Looks the code up, and tries 3 times before giving up, so a blip in the signal goes unnoticed.
+    // "No such code" is a real answer; anything else that goes wrong is a connection problem.
+    async function lookUp(url) {
+      for (let n = 1; ; n++) {
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+        try {
+          const res = await fetch(url, { signal: stop.signal });
+          if ([400, 403, 404].includes(res.status)) return null;
+          if (!res.ok) throw new Error('Status ' + res.status);
+          return await res.json();
+        } catch (err) {
+          if (n === 3) throw err;
+        } finally { clearTimeout(timer); }
+        await new Promise(done => setTimeout(done, n * 1000));
+      }
     }
 
     async function checkAccess() {
@@ -204,10 +232,9 @@
       if (!code) { show('blocked-screen'); return; }
 
       try {
-        const res = await fetch(`https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/dashboardAccess/${encodeURIComponent(code)}`);
-        if (!res.ok) { show('blocked-screen'); return; }
+        const doc = await lookUp(`https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/dashboardAccess/${encodeURIComponent(code)}`);
+        if (!doc) { show('blocked-screen'); return; }
 
-        const doc = await res.json();
         const fields = doc.fields || {};
         const isActive = fields.active && fields.active.booleanValue === true;
         if (!isActive) { show('blocked-screen'); return; }
@@ -253,9 +280,14 @@
 
         show('main-content');
       } catch (err) {
-        show('blocked-screen');
+        console.error("Couldn't open the dashboard", err);
+        show('offline-screen');
       }
     }
+    const tryAgain = () => { show('loading-screen'); checkAccess(); };
+    document.getElementById('retry-btn').addEventListener('click', tryAgain);
+    // Signal is back: carry on without them having to tap
+    window.addEventListener('online', () => { if (!document.getElementById('offline-screen').classList.contains('hidden')) tryAgain(); });
 
     // Opens and closes a part of the page
     function toggle(btnId, boxId, onChange) {
