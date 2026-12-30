@@ -218,7 +218,7 @@
 
         const accessToken = fields.accountabilityAccessToken ? fields.accountabilityAccessToken.stringValue : null;
         if (accessToken) {
-          document.getElementById('btn-accountability').href = `https://accountability-livid.vercel.app/?access=${encodeURIComponent(accessToken)}`;
+          document.getElementById('btn-accountability').href = `https://accountability-livid.vercel.app/?access=${encodeURIComponent(accessToken)}&hub=${encodeURIComponent(code)}`;
         }
 
         const nutritionToken = fields.nutritionAccessToken ? fields.nutritionAccessToken.stringValue : null;
@@ -237,7 +237,7 @@
         // My Workouts: on only when the coach page has switched it on for this code
         if (fields.workouts && fields.workouts.booleanValue === true && accessToken) {
           const wBtn = document.getElementById('btn-myworkouts');
-          wBtn.href = `https://accountability-livid.vercel.app/workouts.html?access=${encodeURIComponent(accessToken)}`;
+          wBtn.href = `https://accountability-livid.vercel.app/workouts.html?access=${encodeURIComponent(accessToken)}&hub=${encodeURIComponent(code)}`;
           wBtn.style.display = 'flex';
           // My Workouts takes the second big button, so the videos move into the list
           document.getElementById('btn-workouts-main').style.display = 'none';
