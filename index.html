@@ -8,6 +8,30 @@
   <!-- This pulls in our styling and icons without needing to install anything! -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .more-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; color: #1e293b; }
+    .more-row:active { background: #f1f5f9; }
+    .more-row svg { width: 24px; height: 24px; flex: none; color: #be185d; }
+    .more-row b, .more-row small { display: block; }
+    .more-row small { font-size: 14px; color: #475569; }
+    #more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    #sky { position: relative; height: 196px; overflow: hidden; color: #fff; border-radius: 2rem 2rem 0 0; padding-top: 74px; box-sizing: border-box; }
+    #sky[data-time="dawn"]   { background: linear-gradient(#3b3a7a, #a8456a 70%, #b84a3a); }
+    #sky[data-time="day"]    { background: linear-gradient(#1d4ed8, #0369a1 75%, #0e7490); }
+    #sky[data-time="sunset"] { background: linear-gradient(#4c1d95, #be185d 65%, #c2410c); }
+    #sky[data-time="night"]  { background: linear-gradient(#0b1026, #1e1b4b 65%, #312e81); }
+    #orb { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 30px 10px rgba(253, 230, 138, .55); }
+    #sky[data-time="sunset"] #orb, #sky[data-time="dawn"] #orb { background: #fdba74; box-shadow: 0 0 34px 12px rgba(253, 186, 116, .55); }
+    #sky[data-time="night"] #orb { background: transparent; box-shadow: inset -9px -5px 0 0 #f1f5f9; transform: rotate(-20deg); }
+    #stars { position: absolute; inset: 0; display: none; background-image: radial-gradient(#fff 1px, transparent 1.6px), radial-gradient(#fff 1px, transparent 1.6px), radial-gradient(#c7d2fe 1px, transparent 1.8px); background-size: 97px 71px, 61px 113px, 139px 89px; background-position: 12px 8px, 40px 30px, 77px 52px; opacity: .7; }
+    #sky[data-time="night"] #stars { display: block; animation: twinkle 4s ease-in-out infinite; }
+    @keyframes twinkle { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { #sky[data-time="night"] #stars { animation: none; } }
+    #clock { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; line-height: 1; }
+    #clock-time { font-size: 52px; font-weight: 800; letter-spacing: -1px; }
+    #clock-side { display: flex; flex-direction: column; gap: 4px; font-size: 16px; font-weight: 700; text-align: left; }
+    #clock-date { position: relative; margin-top: 6px; font-size: 16px; font-weight: 600; }
+  </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 flex flex-col items-center py-8 px-4 font-sans sm:py-12">
 
@@ -27,37 +51,29 @@
   </div>
 
   <!-- Mobile-sized container -->
-  <div id="main-content" class="w-full max-w-md bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-6 sm:p-8 space-y-8 border border-white hidden">
+  <div id="main-content" class="w-full max-w-md bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-6 sm:p-8 space-y-6 border border-white hidden">
 
-    <!-- Header section -->
-    <div class="text-center space-y-3 mt-4">
-      <!-- Logo Container -->
-      <div class="w-20 h-20 mx-auto flex items-center justify-center mb-2 bg-white rounded-full shadow-sm border border-slate-100 ring-4 ring-white/50 overflow-hidden">
+    <!-- Header: a live clock on a sky that follows the time of day -->
+    <div class="text-center">
+      <div id="sky" class="-mx-6 -mt-6 sm:-mx-8 sm:-mt-8" aria-hidden="true">
+        <div id="stars"></div>
+        <div id="orb"></div>
+        <div id="clock"><span id="clock-time"></span><span id="clock-side"><span id="clock-ampm"></span><span id="clock-secs"></span></span></div>
+        <div id="clock-date"></div>
+      </div>
+      <div class="relative w-16 h-16 -mt-8 mx-auto flex items-center justify-center bg-white rounded-full shadow-sm ring-4 ring-white overflow-hidden">
         <img
           src="https://firebasestorage.googleapis.com/v0/b/accountability-566c2.firebasestorage.app/o/088529ce-52f4-4ef7-a65f-0923d5901386.png?alt=media"
-          alt="Brand Logo"
-          class="w-full h-full object-contain p-2"
+          alt="Z.A Training"
+          class="w-full h-full object-contain p-1.5"
         />
       </div>
-      <h1 id="client-name-display" class="text-3xl font-extrabold text-slate-800 tracking-tight">
-        Welcome!
-      </h1>
-      <p class="text-slate-500 text-base leading-relaxed px-4 font-medium">
-        Your personal coaching dashboard. Choose a tool below to get started.
-      </p>
+      <h1 id="client-name-display" class="mt-2 text-2xl font-extrabold text-slate-800 tracking-tight">Welcome!</h1>
+      <p class="mt-1 text-slate-500 text-base font-medium">What are you doing today?</p>
     </div>
 
-    <!-- Private Podcast Player -->
-    <div class="rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      <div class="flex items-center gap-2 px-4 py-3 bg-slate-50 border-b border-slate-100">
-        <i data-lucide="mic" class="w-4 h-4 text-slate-500"></i>
-        <span class="text-sm font-bold text-slate-700 tracking-wide">Latest Episodes</span>
-      </div>
-      <iframe width="100%" height="390" frameborder="no" scrolling="no" seamless="" src="https://share.transistor.fm/e/z-a-training-client-channel-408ffdb4-3173-456d-ba37-c54163041fae/playlist"></iframe>
-    </div>
-
-    <!-- Big Buttons section -->
-    <div class="flex flex-col space-y-4 pt-2">
+    <!-- The two main buttons -->
+    <div class="flex flex-col space-y-4">
 
       <!-- Button 1 -->
       <a id="btn-accountability" href="https://accountability-livid.vercel.app" target="_blank" rel="noopener noreferrer" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-blue-500/30 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 border border-blue-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
@@ -77,71 +93,8 @@
         </div>
       </a>
 
-      <!-- Button 2 -->
-      <a id="btn-mealplanner" href="https://zatrainingnutrition.vercel.app" target="_blank" rel="noopener noreferrer" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-emerald-500/30 bg-gradient-to-br from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 border border-emerald-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="dumbbell" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">My Personalised Meal Planner</span>
-          <span class="text-sm font-medium text-emerald-100 mt-0.5 leading-snug">Get ideas personalised to you with the exact foods you have at home.</span>
-        </div>
-      </a>
-
-      <!-- Button 3 -->
-      <a href="https://calcalc.lovable.app/" target="_blank" rel="noopener noreferrer" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-indigo-500/30 bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 border border-indigo-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="calculator" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">Desi Calculator</span>
-          <span class="text-sm font-medium text-indigo-100 mt-0.5 leading-snug">Calculate calories for traditional home-cooked meals.</span>
-        </div>
-      </a>
-
-      <!-- Button 4 -->
-      <a id="btn-resources" href="resources.html" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-orange-500/30 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 border border-amber-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="book-open" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">Coaching Resources</span>
-          <span class="text-sm font-medium text-orange-100 mt-0.5 leading-snug">Snack guides, cooking guides, shopping guides, money-saving tips, and more.</span>
-        </div>
-      </a>
-
-      <!-- My Documents (only shown if this client has files) -->
-      <a id="btn-documents" href="documents.html" style="display:none" class="items-center p-5 rounded-2xl text-white shadow-lg shadow-sky-500/30 bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 border border-sky-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="folder-open" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">My Documents</span>
-          <span class="text-sm font-medium text-sky-100 mt-0.5 leading-snug">Reports and files Zayb has made just for you.</span>
-        </div>
-      </a>
-
-      <!-- Button 5 -->
-      <a id="btn-hiddencash" href="https://expense-optimizer.vercel.app/" target="_blank" rel="noopener noreferrer" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-red-500/30 bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 border border-red-500/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="piggy-bank" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">Hidden Cash Calculator</span>
-          <span class="text-sm font-medium text-red-200 mt-0.5 leading-snug">See what your daily habits are really costing you — and what you could do with that money instead.</span>
-        </div>
-      </a>
-
-      <!-- Button 6 - Air Fryer -->
-      <a id="btn-airfryer" href="https://za-airfryer-recipes.vercel.app" target="_blank" rel="noopener noreferrer" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-orange-500/30 bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 border border-orange-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="flame" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">Air Fryer Kitchen</span>
-          <span class="text-sm font-medium text-orange-100 mt-0.5 leading-snug">100+ recipes with calories and macros — all air fryer friendly.</span>
-        </div>
-      </a>
-
-      <!-- Button 7 -->
-      <a href="videos.html" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-rose-500/30 bg-gradient-to-br from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 border border-rose-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
-        <i data-lucide="video" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
-        <div class="flex flex-col text-left">
-          <span class="font-bold text-lg tracking-wide">Weekly Videos</span>
-          <span class="text-sm font-medium text-rose-100 mt-0.5 leading-snug">Mindset & education, one new video every week.</span>
-        </div>
-      </a>
-
-      <!-- Button 8 - Workout Videos -->
-      <a id="btn-workouts" href="workouts.html" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-red-500/30 bg-gradient-to-br from-red-500 to-rose-700 hover:from-red-600 hover:to-rose-800 border border-red-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
+      <!-- Workout Videos as the second big button, for clients with no plan yet -->
+      <a id="btn-workouts-main" href="workouts.html" class="flex items-center p-5 rounded-2xl text-white shadow-lg shadow-red-500/30 bg-gradient-to-br from-red-500 to-rose-700 hover:from-red-600 hover:to-rose-800 border border-red-400/50 transition-all duration-300 transform active:scale-95 hover:-translate-y-1">
         <i data-lucide="play-circle" class="w-8 h-8 mr-4 opacity-90 shrink-0"></i>
         <div class="flex flex-col text-left">
           <span class="font-bold text-lg tracking-wide">Workout Videos</span>
@@ -151,18 +104,89 @@
 
     </div>
 
-    <!-- Login Help Box -->
-    <div class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start space-x-3 shadow-sm">
-      <i data-lucide="info" class="w-6 h-6 text-blue-500 shrink-0"></i>
-      <p class="text-sm text-blue-800 font-medium leading-relaxed text-left">
-        If you're unsure what your login details are for the apps, please message Zayb on WhatsApp and he'll send them over to you.
-      </p>
+    <!-- Everything else, closed until tapped -->
+    <div>
+      <button id="more-btn" type="button" aria-expanded="false" aria-controls="more-tools" class="w-full flex items-center justify-center gap-2 p-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold active:scale-95 transition-transform">
+        <span id="more-label">See more of your tools</span>
+        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+      </button>
+      <div id="more-tools" class="hidden mt-3">
+        <a id="btn-mealplanner" href="https://zatrainingnutrition.vercel.app" target="_blank" rel="noopener noreferrer" class="more-row">
+          <i data-lucide="utensils"></i>
+          <span><b>Meal Planner</b><small>Meal ideas from the food you have at home</small></span>
+        </a>
+        <a href="https://calcalc.lovable.app/" target="_blank" rel="noopener noreferrer" class="more-row">
+          <i data-lucide="calculator"></i>
+          <span><b>Desi Calculator</b><small>Calories for home-cooked meals</small></span>
+        </a>
+        <a id="btn-airfryer" href="https://za-airfryer-recipes.vercel.app" target="_blank" rel="noopener noreferrer" class="more-row">
+          <i data-lucide="flame"></i>
+          <span><b>Air Fryer Kitchen</b><small>100+ recipes with calories and macros</small></span>
+        </a>
+        <a id="btn-resources" href="resources.html" class="more-row">
+          <i data-lucide="book-open"></i>
+          <span><b>Coaching Resources</b><small>Snack, cooking and shopping guides</small></span>
+        </a>
+        <a id="btn-documents" href="documents.html" style="display:none" class="more-row">
+          <i data-lucide="folder-open"></i>
+          <span><b>My Documents</b><small>Files Zayb has made just for you</small></span>
+        </a>
+        <a href="videos.html" class="more-row">
+          <i data-lucide="video"></i>
+          <span><b>Weekly Videos</b><small>One new video every week</small></span>
+        </a>
+        <a id="btn-workouts" href="workouts.html" style="display:none" class="more-row">
+          <i data-lucide="play-circle"></i>
+          <span><b>Workout Videos</b><small>Follow along, sorted by muscle group</small></span>
+        </a>
+        <a id="btn-hiddencash" href="https://expense-optimizer.vercel.app/" target="_blank" rel="noopener noreferrer" class="more-row">
+          <i data-lucide="piggy-bank"></i>
+          <span><b>Hidden Cash Calculator</b><small>What your daily habits really cost</small></span>
+        </a>
+        <button id="podcast-btn" type="button" aria-expanded="false" aria-controls="podcast" class="more-row">
+          <i data-lucide="mic"></i>
+          <span><b>Podcast</b><small>Listen to the latest episodes</small></span>
+        </button>
+        <div id="podcast" class="hidden my-3 rounded-2xl border border-slate-100 overflow-hidden">
+          <iframe title="Podcast episodes" width="100%" height="390" frameborder="no" scrolling="no" data-src="https://share.transistor.fm/e/z-a-training-client-channel-408ffdb4-3173-456d-ba37-c54163041fae/playlist"></iframe>
+        </div>
+        <div class="mt-4">
+        <!-- Login Help Box -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start space-x-3 shadow-sm">
+          <i data-lucide="info" class="w-6 h-6 text-blue-500 shrink-0"></i>
+          <p class="text-sm text-blue-800 font-medium leading-relaxed text-left">
+            If you're unsure what your login details are for the apps, please message Zayb on WhatsApp and he'll send them over to you.
+          </p>
+        </div>
+        </div>
+      </div>
     </div>
 
   </div>
 
   <script>
     lucide.createIcons();
+
+    // Live clock, date and sky, all from the client's own phone time
+    let clientName = '';
+    function drawClock() {
+      const now = new Date(), h = now.getHours() + now.getMinutes() / 60, $ = id => document.getElementById(id);
+      const time = h < 5 || h >= 20 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'sunset';
+      // The sun crosses from 5am to 8pm, then the moon takes over
+      const across = time === 'night' ? ((h + 4) % 24) / 9 : (h - 5) / 15;
+      $('sky').dataset.time = time;
+      $('orb').style.left = `${10 + across * 80}%`;
+      $('orb').style.top = `${62 - Math.sin(across * Math.PI) * 32}px`;
+      $('clock-time').textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+      $('clock-ampm').textContent = now.getHours() < 12 ? 'am' : 'pm';
+      $('clock-secs').textContent = String(now.getSeconds()).padStart(2, '0');
+      $('clock-date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      const hello = h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening';
+      const text = clientName ? `${hello}, ${clientName}!` : `${hello}!`;
+      if ($('client-name-display').textContent !== text) $('client-name-display').textContent = text;
+    }
+    drawClock();
+    setInterval(drawClock, 1000);
 
     const FIRESTORE_PROJECT = 'accountability-app-68ab7';
 
@@ -189,7 +213,8 @@
         if (!isActive) { show('blocked-screen'); return; }
 
         const name = fields.name ? fields.name.stringValue : 'Client';
-        document.getElementById('client-name-display').textContent = `Welcome, ${name}!`;
+        clientName = name;
+        drawClock();
 
         const accessToken = fields.accountabilityAccessToken ? fields.accountabilityAccessToken.stringValue : null;
         if (accessToken) {
@@ -207,13 +232,16 @@
 
         document.getElementById('btn-resources').href = `resources.html?client=${encodeURIComponent(code)}`;
 
-        document.getElementById('btn-workouts').href = `workouts.html?client=${encodeURIComponent(code)}`;
+        ['btn-workouts', 'btn-workouts-main'].forEach(id => { document.getElementById(id).href = `workouts.html?client=${encodeURIComponent(code)}`; });
 
         // My Workouts: on only when the coach page has switched it on for this code
         if (fields.workouts && fields.workouts.booleanValue === true && accessToken) {
           const wBtn = document.getElementById('btn-myworkouts');
           wBtn.href = `https://accountability-livid.vercel.app/workouts.html?access=${encodeURIComponent(accessToken)}`;
           wBtn.style.display = 'flex';
+          // My Workouts takes the second big button, so the videos move into the list
+          document.getElementById('btn-workouts-main').style.display = 'none';
+          document.getElementById('btn-workouts').style.display = 'flex';
         }
 
         const docValues = (fields.documents && fields.documents.arrayValue && fields.documents.arrayValue.values) || [];
@@ -228,6 +256,20 @@
         show('blocked-screen');
       }
     }
+
+    // Opens and closes a part of the page
+    function toggle(btnId, boxId, onChange) {
+      const btn = document.getElementById(btnId);
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        document.getElementById(boxId).classList.toggle('hidden', !open);
+        onChange(open);
+      });
+    }
+    toggle('more-btn', 'more-tools', open => { document.getElementById('more-label').textContent = open ? 'Show less' : 'See more of your tools'; });
+    // The podcast only loads when someone opens it, so the page is quicker
+    toggle('podcast-btn', 'podcast', open => { const f = document.querySelector('#podcast iframe'); if (open && !f.src) f.src = f.dataset.src; });
 
     checkAccess();
   </script>
